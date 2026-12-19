@@ -3,8 +3,8 @@
 @media(max-width:650px){header{height:70px}.menu{display:block}nav{display:none;position:absolute;top:70px;left:0;right:0;background:var(--paper);padding:18px 7%;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch}nav.open{display:flex}.navbutton{text-align:center}.hero{grid-template-columns:1fr;padding:53px 7% 32px}.hero h1{font-size:47px}.hero-photo{height:280px;margin-top:17px}.facts{grid-template-columns:1fr 1fr;padding:18px 5%;gap:12px 0}.facts div:nth-child(2){border:0}.facts b{font-size:29px}.facts span{font-size:9px}.section{padding:68px 7%}.section h2,.comfort h2,.food h2,.location h2,.enquiry h2{font-size:40px}.cards{grid-template-columns:1fr}.cards ul{min-height:0}.card-art{height:115px}.comfort{padding:65px 7%;grid-template-columns:1fr}.amenities{grid-template-columns:1fr;margin-top:30px;gap:20px}.access{grid-column:1;margin-top:20px}.food{grid-template-columns:1fr;gap:30px}.food-art{height:260px}.location{padding:65px 7%;grid-template-columns:1fr;gap:30px}.mapcard{height:270px}.gallerygrid{grid-template-columns:1fr 1fr}.gallerygrid div{height:120px}.enquiry{padding:65px 7%;grid-template-columns:1fr;gap:28px}.enquiry form{padding:20px}footer{padding:27px 7%;flex-wrap:wrap;gap:12px}footer p{order:3;width:100%;margin:0}}@media(max-width:380px){.hero h1{font-size:41px}.formrow{grid-template-columns:1fr}}
 
 /* Real Nestopia property photography and guest video */
-.hero-real{overflow:hidden;background:#d8d1c6}
-.hero-real>img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-real{overflow:hidden;background:#243b35;aspect-ratio:3/4;height:auto;min-height:0}
+.hero-real>img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
 .photo-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1040px;margin:34px auto 0;text-align:left}
 .photo-gallery figure{margin:0;background:#fffefa;border:1px solid var(--line);padding:10px}
 .photo-gallery img{display:block;width:100%;height:300px;object-fit:cover}
