@@ -135,6 +135,207 @@ async function handleBookingRequest(request, env, ctx) {
   return json({ ok: true, reference: id });
 }
 
+// ---- Admin area (password protected) --------------------------------------
+const TRANSITIONS = {
+  pending: ["approved", "rejected", "cancelled"],
+  approved: ["confirmed", "cancelled", "pending"],
+  confirmed: ["completed", "cancelled"],
+  cancelled: [], rejected: [], completed: []
+};
+const BLOCKING_LIST = ["approved", "confirmed", "completed"];
+const ROOM_IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const reply = (data, status = 200, extra = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra }
+  });
+
+async function hmacHex(secret, msg) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg)));
+}
+const sha256Hex = async s => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+const sessionCookie = (v, age) => `nst_admin=${v}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${age}`;
+
+async function isAdmin(request, env) {
+  const m = (request.headers.get("cookie") || "").match(/(?:^|;\s*)nst_admin=([^;]+)/);
+  if (!m) return false;
+  const [exp, sig] = m[1].split(".");
+  if (!exp || !sig || !(Number(exp) > Date.now())) return false;
+  return safeEqual(await hmacHex(env.ADMIN_PASSWORD, "session:" + exp), sig);
+}
+
+// Moves a booking to a status that holds rooms, only if no overlap exists.
+const PROMOTE_SQL = `UPDATE bookings SET status = ?1 WHERE id = ?2
+  AND EXISTS (SELECT 1 FROM booking_rooms WHERE booking_id = ?2)
+  AND NOT EXISTS (SELECT 1 FROM booking_rooms mine
+    JOIN booking_rooms oth ON oth.room_id = mine.room_id AND oth.booking_id <> mine.booking_id
+    JOIN bookings ob ON ob.id = oth.booking_id
+    WHERE mine.booking_id = ?2 AND ob.status IN ('approved','confirmed','completed')
+    AND ob.check_in < bookings.check_out AND ob.check_out > bookings.check_in)`;
+
+async function findConflict(env, id) {
+  return env.DB.prepare(
+    `SELECT ob.id, ob.guest_name, ob.check_in, ob.check_out FROM booking_rooms mine
+     JOIN booking_rooms oth ON oth.room_id = mine.room_id AND oth.booking_id <> mine.booking_id
+     JOIN bookings ob ON ob.id = oth.booking_id JOIN bookings me ON me.id = mine.booking_id
+     WHERE mine.booking_id = ? AND ob.status IN ('approved','confirmed','completed')
+     AND ob.check_in < me.check_out AND ob.check_out > me.check_in LIMIT 1`
+  ).bind(id).first();
+}
+const conflictMsg = c =>
+  `Overlaps booking #${c.id} (${c.guest_name}, ${c.check_in} to ${c.check_out}).`;
+
+async function handleAdmin(request, env, url) {
+  if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12 || !env.DB)
+    return reply({ error: "Admin is not set up yet." }, 503);
+  const path = url.pathname.slice("/api/admin".length);
+  const method = request.method;
+
+  if (method !== "GET") {
+    const origin = request.headers.get("origin");
+    if (!origin || new URL(origin).host !== url.host) return reply({ error: "Bad origin" }, 403);
+  }
+
+  if (path === "/login" && method === "POST") {
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND ts > ?")
+      .bind(ip, Date.now() - 15 * 60 * 1000).first();
+    if (recent.n >= 5) return reply({ error: "Too many attempts. Try again in 15 minutes." }, 429);
+    let b;
+    try { b = await request.json(); } catch { return reply({ error: "Invalid request" }, 400); }
+    const ok = safeEqual(await sha256Hex(String(b.password || "")), await sha256Hex(env.ADMIN_PASSWORD));
+    if (!ok) {
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO login_attempts (ip, ts) VALUES (?, ?)").bind(ip, Date.now()),
+        env.DB.prepare("DELETE FROM login_attempts WHERE ts < ?").bind(Date.now() - 24 * 3600 * 1000)
+      ]);
+      return reply({ error: "Wrong password." }, 401);
+    }
+    const exp = Date.now() + 8 * 3600 * 1000;
+    const token = exp + "." + await hmacHex(env.ADMIN_PASSWORD, "session:" + exp);
+    return reply({ ok: true }, 200, { "set-cookie": sessionCookie(token, 8 * 3600) });
+  }
+  if (path === "/logout" && method === "POST") return reply({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
+
+  if (!(await isAdmin(request, env))) return reply({ error: "Not signed in" }, 401);
+  if (path === "/me" && method === "GET") return reply({ ok: true });
+
+  if (path === "/bookings" && method === "GET") {
+    const { results } = await env.DB.prepare(
+      `SELECT b.*, (SELECT group_concat(room_id) FROM booking_rooms WHERE booking_id = b.id) AS rooms
+       FROM bookings b ORDER BY CASE b.status WHEN 'pending' THEN 0 ELSE 1 END, b.check_in LIMIT 500`
+    ).all();
+    return reply({ bookings: results });
+  }
+
+  if (path === "/calendar" && method === "GET") {
+    const start = url.searchParams.get("start") || "";
+    const days = Math.min(62, Math.max(1, Number(url.searchParams.get("days")) || 30));
+    if (!isDate(start)) return reply({ error: "Bad start date" }, 400);
+    const end = new Date(Date.parse(start) + days * 86400000).toISOString().slice(0, 10);
+    const { results } = await env.DB.prepare(
+      `SELECT br.room_id, b.id, b.guest_name, b.status, b.check_in, b.check_out
+       FROM booking_rooms br JOIN bookings b ON b.id = br.booking_id
+       WHERE b.status IN ('pending','approved','confirmed','completed') AND b.check_in < ? AND b.check_out > ?`
+    ).bind(end, start).all();
+    return reply({ start, days, items: results });
+  }
+
+  if (path === "/bookings" && method === "POST") {
+    let b;
+    try { b = await request.json(); } catch { return reply({ error: "Invalid request" }, 400); }
+    const name = String(b.name || "").trim();
+    const phone = String(b.phone || "").replace(/[^\d+]/g, "");
+    const unit = String(b.unit || "");
+    const roomId = String(b.room_id || "");
+    const checkIn = String(b.check_in || ""), checkOut = String(b.check_out || "");
+    const guests = Number(b.guests) || 1;
+    const total = Math.round(Number(b.total_amount) || 0), advance = Math.round(Number(b.advance_paid) || 0);
+    const target = String(b.status || "pending");
+    const source = ["phone", "whatsapp", "walkin", "other"].includes(b.source) ? b.source : "phone";
+    const notes = String(b.notes || "").trim().slice(0, 500);
+    if (name.length < 2) return reply({ error: "Enter the guest name." }, 400);
+    if (!UNIT_LABELS[unit]) return reply({ error: "Choose what is being booked." }, 400);
+    if (unit === "room" && !ROOM_IDS.includes(roomId)) return reply({ error: "Choose the room." }, 400);
+    if (!isDate(checkIn) || !isDate(checkOut) || checkOut <= checkIn) return reply({ error: "Check the dates." }, 400);
+    if (!["pending", "approved", "confirmed"].includes(target)) return reply({ error: "Bad status." }, 400);
+    if (total < 0 || advance < 0 || (total && advance > total)) return reply({ error: "Check the amounts." }, 400);
+    if (target === "confirmed" && advance <= 0) return reply({ error: "Enter the advance paid to mark it confirmed." }, 400);
+
+    const rooms = unit === "room" ? [roomId] : roomsFor(unit);
+    const unitType = unit.startsWith("floor") ? "floor" : unit;
+    const floor = unit === "floor1" ? 1 : unit === "floor2" ? 2 : null;
+    const ins = await env.DB.prepare(
+      `INSERT INTO bookings (status, unit_type, floor, check_in, check_out, guests, guest_name, phone, notes, total_amount, advance_paid, source)
+       VALUES ('pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(unitType, floor, checkIn, checkOut, guests, name, phone, notes || null, total || null, advance, source).run();
+    const id = ins.meta.last_row_id;
+    await env.DB.batch(rooms.map(r => env.DB.prepare("INSERT INTO booking_rooms (booking_id, room_id) VALUES (?, ?)").bind(id, r)));
+    if (target !== "pending") {
+      const r = await env.DB.prepare(PROMOTE_SQL).bind(target, id).run();
+      if (!r.meta.changes) {
+        const c = await findConflict(env, id);
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM booking_rooms WHERE booking_id = ?").bind(id),
+          env.DB.prepare("DELETE FROM bookings WHERE id = ?").bind(id)
+        ]);
+        return reply({ error: c ? conflictMsg(c) : "Could not hold those rooms." }, 409);
+      }
+    }
+    return reply({ ok: true, id });
+  }
+
+  const m = path.match(/^\/bookings\/(\d+)\/(status|assign|payment)$/);
+  if (m && method === "POST") {
+    const id = Number(m[1]);
+    let b;
+    try { b = await request.json(); } catch { return reply({ error: "Invalid request" }, 400); }
+    const cur = await env.DB.prepare("SELECT * FROM bookings WHERE id = ?").bind(id).first();
+    if (!cur) return reply({ error: "Booking not found" }, 404);
+
+    if (m[2] === "assign") {
+      if (cur.unit_type !== "room") return reply({ error: "Only single-room bookings need a room." }, 400);
+      if (cur.status !== "pending") return reply({ error: "Assign the room while the request is pending." }, 400);
+      if (!ROOM_IDS.includes(b.room_id)) return reply({ error: "Choose a room." }, 400);
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM booking_rooms WHERE booking_id = ?").bind(id),
+        env.DB.prepare("INSERT INTO booking_rooms (booking_id, room_id) VALUES (?, ?)").bind(id, b.room_id)
+      ]);
+      return reply({ ok: true });
+    }
+
+    if (m[2] === "payment") {
+      const total = Math.round(Number(b.total_amount) || 0), advance = Math.round(Number(b.advance_paid) || 0);
+      if (total < 0 || advance < 0 || (total && advance > total)) return reply({ error: "Check the amounts." }, 400);
+      await env.DB.prepare("UPDATE bookings SET total_amount = ?, advance_paid = ? WHERE id = ?")
+        .bind(total || null, advance, id).run();
+      return reply({ ok: true });
+    }
+
+    const next = String(b.status || "");
+    if (!(TRANSITIONS[cur.status] || []).includes(next))
+      return reply({ error: `A ${cur.status} booking cannot become ${next}.` }, 400);
+    if (next === "confirmed" && !(cur.advance_paid > 0))
+      return reply({ error: "Record the advance payment before confirming." }, 400);
+    if (BLOCKING_LIST.includes(next)) {
+      const r = await env.DB.prepare(PROMOTE_SQL).bind(next, id).run();
+      if (!r.meta.changes) {
+        const has = await env.DB.prepare("SELECT 1 FROM booking_rooms WHERE booking_id = ?").bind(id).first();
+        if (!has) return reply({ error: "Assign a room first." }, 400);
+        const c = await findConflict(env, id);
+        return reply({ error: c ? conflictMsg(c) : "Those rooms are not free." }, 409);
+      }
+    } else {
+      await env.DB.prepare("UPDATE bookings SET status = ? WHERE id = ?").bind(next, id).run();
+    }
+    return reply({ ok: true });
+  }
+  return reply({ error: "Not found" }, 404);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -149,6 +350,7 @@ export default {
         app_secret_configured: Boolean(env.WHATSAPP_APP_SECRET),
         telegram_configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
         database_configured: Boolean(env.DB),
+        admin_configured: Boolean(env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length >= 12),
         assets_binding_configured: Boolean(env.ASSETS)
       });
     }
@@ -233,6 +435,8 @@ export default {
         headers: { allow: "GET, POST" }
       });
     }
+
+    if (url.pathname.startsWith("/api/admin/")) return handleAdmin(request, env, url);
 
     if (url.pathname === "/api/request") {
       if (request.method === "POST") return handleBookingRequest(request, env, ctx);

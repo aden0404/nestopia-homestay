@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Nestopia admin</title>
+<style>
+:root{--bg:#f3f6f5;--ink:#1d2622;--card:#fff;--line:#cfd9d5;--pine:#1f3a33;--gold:#b9791c;--bad:#a3281f;--ok:#2a6b45;--pend:#d9a441}
+@media(prefers-color-scheme:dark){:root{--bg:#121a17;--ink:#e8eeeb;--card:#18221e;--line:#2b3a35;--pine:#7fb3a3;--gold:#e3a443;--bad:#f08a80;--ok:#6fcf97;--pend:#e3a443}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:1rem}
+h1{font-size:1.4rem;margin:0;color:var(--pine)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+nav{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+button,.btn{font:inherit;padding:.55rem .9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:5px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on{background:var(--pine);color:var(--bg);border-color:var(--pine)}
+button.go{background:var(--gold);color:#1a1208;border-color:var(--gold);font-weight:700}
+button.no{color:var(--bad)}
+input,select,textarea{font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:.2rem;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.9rem;margin-bottom:.8rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tag{font-size:.78rem;padding:.1rem .5rem;border-radius:99px;border:1px solid currentColor}
+.s-pending{color:var(--pend)}.s-approved,.s-confirmed{color:var(--ok)}.s-cancelled,.s-rejected{color:var(--bad)}.s-completed{opacity:.7}
+.muted{opacity:.75;font-size:.9rem}
+.msg{padding:.6rem .8rem;border-radius:5px;margin-bottom:.8rem;background:var(--card);border:1px solid var(--line)}
+.msg.bad{color:var(--bad);border-color:var(--bad)}.msg.ok{color:var(--ok);border-color:var(--ok)}
+.cal{overflow-x:auto}
+table{border-collapse:collapse;font-size:.75rem}
+th,td{border:1px solid var(--line);min-width:30px;height:30px;text-align:center;padding:0}
+th.l{position:sticky;left:0;background:var(--card);min-width:70px}
+td.approved,td.confirmed{background:var(--ok);color:#fff}
+td.completed{background:#7d8c86;color:#fff}
+td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4px,transparent 4px,transparent 8px)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="login" hidden>
+  <h1>Nestopia admin</h1>
+  <div class="card" style="max-width:360px;margin-top:1rem">
+    <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+    <p class="muted" id="lerr" role="alert"></p>
+    <button class="go" id="lbtn">Sign in</button>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <header><h1>Nestopia admin</h1><button id="out">Log out</button></header>
+  <nav id="tabs">
+    <button data-t="req" class="on">Requests</button>
+    <button data-t="all">All bookings</button>
+    <button data-t="cal">Calendar</button>
+    <button data-t="add">Add booking</button>
+  </nav>
+  <div id="note" class="msg" hidden></div>
+  <div id="req"></div>
+  <div id="all" hidden></div>
+  <div id="cal" hidden>
+    <div class="row" style="margin-bottom:.7rem">
+      <button id="cprev">&larr; Earlier</button>
+      <input type="date" id="cstart" style="width:auto">
+      <button id="cnext">Later &rarr;</button>
+    </div>
+    <div class="cal card" id="calbox"></div>
+    <p class="muted">Green = approved or confirmed, grey = completed, striped = pending request. Hover or tap a cell for the guest name.</p>
+  </div>
+  <div id="add" hidden>
+    <form class="card" id="addf">
+      <div class="grid">
+        <label>Guest name<input name="name" required></label>
+        <label>Phone<input name="phone" type="tel"></label>
+        <label>Booking<select name="unit"><option value="room">One room</option><option value="floor1">First floor</option><option value="floor2">Second floor</option><option value="house">Entire house</option></select></label>
+        <label id="roomlbl">Room<select name="room_id"></select></label>
+        <label>Check-in<input name="check_in" type="date" required></label>
+        <label>Check-out<input name="check_out" type="date" required></label>
+        <label>Guests<input name="guests" type="number" min="1" value="2"></label>
+        <label>Total (₹)<input name="total_amount" type="number" min="0"></label>
+        <label>Advance paid (₹)<input name="advance_paid" type="number" min="0" value="0"></label>
+        <label>Status<select name="status"><option value="approved">Approved</option><option value="confirmed">Confirmed (advance received)</option><option value="pending">Pending</option></select></label>
+        <label>Came from<select name="source"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="walkin">Walk-in</option><option value="other">Other</option></select></label>
+      </div>
+      <label style="margin:.7rem 0">Notes<textarea name="notes" rows="2"></textarea></label>
+      <button class="go" type="submit">Save booking</button>
+    </form>
+  </div>
+</section>
+</div>
+
+<script>
+var $ = function (s) { return document.querySelector(s); };
+function h(tag, attrs) {
+  var e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    var v = attrs[k];
+    if (k === "class") e.className = v;
+    else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  });
+  Array.prototype.slice.call(arguments, 2).forEach(function add(c) {
+    if (Array.isArray(c)) return c.forEach(add);
+    if (c === null || c === undefined || c === false) return;
+    e.append(c instanceof Node ? c : String(c));
+  });
+  return e;
+}
+function api(path, body) {
+  var o = { credentials: "same-origin" };
+  if (body !== undefined) { o.method = "POST"; o.headers = { "content-type": "application/json" }; o.body = JSON.stringify(body); }
+  return fetch("/api/admin" + path, o).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      if (r.status === 401 && path !== "/login") { showLogin(); throw new Error("Please sign in."); }
+      if (!r.ok) throw new Error(d.error || "Something went wrong.");
+      return d;
+    });
+  });
+}
+function say(text, kind) {
+  var n = $("#note"); n.textContent = text; n.className = "msg " + (kind || ""); n.hidden = !text;
+  if (text) window.scrollTo(0, 0);
+}
+function showLogin() { $("#app").hidden = true; $("#login").hidden = false; }
+function showApp() { $("#login").hidden = true; $("#app").hidden = false; refresh(); }
+var ROOMS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
+function roomName(r) { return (r <= "R4" ? "Floor 1 · " : "Floor 2 · ") + "Room " + ((Number(r.slice(1)) - 1) % 4 + 1); }
+function fmt(d) { return new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
+function nights(b) { return Math.round((Date.parse(b.check_out) - Date.parse(b.check_in)) / 864e5); }
+function unitText(b) { return b.unit_type === "room" ? "One room" : b.unit_type === "house" ? "Entire house" : (b.floor === 1 ? "First floor" : "Second floor"); }
+function waUrl(b, text) {
+  var d = String(b.phone || "").replace(/\D/g, "");
+  if (d.length === 10) d = "91" + d;
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
+}
+function act(promise, okText) {
+  return promise.then(function () { say(okText, "ok"); return refresh(); }).catch(function (e) { say(e.message, "bad"); });
+}
+function setStatus(b, s, okText) { return act(api("/bookings/" + b.id + "/status", { status: s }), okText); }
+
+var data = [];
+function refresh() {
+  return api("/bookings").then(function (d) { data = d.bookings; drawReq(); drawAll(); if (!$("#cal").hidden) drawCal(); });
+}
+
+function head(b) {
+  return h("div", { class: "row" },
+    h("strong", {}, "#" + b.id + " " + b.guest_name),
+    h("span", { class: "tag s-" + b.status }, b.status),
+    h("span", { class: "muted" }, b.source));
+}
+function details(b) {
+  return h("div", { class: "muted" },
+    unitText(b) + " · " + fmt(b.check_in) + " to " + fmt(b.check_out) + " (" + nights(b) + " nights) · " + b.guests + " guests",
+    h("br"), "Phone: " + (b.phone || "none") + (b.rooms ? " · Rooms: " + b.rooms.split(",").map(roomName).join(", ") : ""),
+    b.notes ? h("br") : null, b.notes ? "Note: " + b.notes : null);
+}
+
+function drawReq() {
+  var box = $("#req"); box.innerHTML = "";
+  var list = data.filter(function (b) { return b.status === "pending"; });
+  $("#tabs button[data-t=req]").textContent = "Requests" + (list.length ? " (" + list.length + ")" : "");
+  if (!list.length) box.append(h("p", { class: "muted" }, "No pending requests."));
+  list.forEach(function (b) {
+    var card = h("div", { class: "card" }, head(b), details(b));
+    var row = h("div", { class: "row", style: "margin-top:.6rem" });
+    if (b.unit_type === "room") {
+      var sel = h("select", { style: "width:auto" }, ROOMS.map(function (r) { var o = h("option", { value: r }, roomName(r)); if (b.rooms === r) o.selected = true; return o; }));
+      row.append(sel, h("button", { onclick: function () { act(api("/bookings/" + b.id + "/assign", { room_id: sel.value }), "Room assigned."); } }, "Assign room"));
+    }
+    row.append(
+      h("button", { class: "go", onclick: function () { setStatus(b, "approved", "Approved. Now message the guest with payment details."); } }, "Approve"),
+      h("button", { class: "no", onclick: function () { if (confirm("Reject this request?")) setStatus(b, "rejected", "Request rejected."); } }, "Reject"),
+      h("a", { class: "btn", target: "_blank", rel: "noopener", href: waUrl(b, "Hello " + b.guest_name + ", thank you for your request at Nestopia Homestay for " + fmt(b.check_in) + " to " + fmt(b.check_out) + ".") }, "WhatsApp guest"));
+    card.append(row); box.append(card);
+  });
+}
+
+function money(b) {
+  var t = h("input", { type: "number", min: "0", value: b.total_amount || "", placeholder: "Total ₹", style: "width:110px" });
+  var a = h("input", { type: "number", min: "0", value: b.advance_paid || 0, placeholder: "Advance ₹", style: "width:110px" });
+  var bal = b.total_amount ? "Balance ₹" + (b.total_amount - (b.advance_paid || 0)) : "Balance: set total";
+  return h("div", { class: "row", style: "margin-top:.5rem" }, t, a, h("span", { class: "muted" }, bal),
+    h("button", { onclick: function () { act(api("/bookings/" + b.id + "/payment", { total_amount: t.value, advance_paid: a.value }), "Payment saved."); } }, "Save payment"));
+}
+
+var NEXT = { approved: [["confirmed", "Confirm (advance received)"], ["cancelled", "Cancel"]], confirmed: [["completed", "Mark completed"], ["cancelled", "Cancel"]] };
+function drawAll() {
+  var box = $("#all"); box.innerHTML = "";
+  var list = data.filter(function (b) { return b.status !== "pending"; });
+  if (!list.length) box.append(h("p", { class: "muted" }, "No bookings yet."));
+  list.forEach(function (b) {
+    var card = h("div", { class: "card" }, head(b), details(b), money(b));
+    var row = h("div", { class: "row", style: "margin-top:.5rem" });
+    (NEXT[b.status] || []).forEach(function (n) {
+      row.append(h("button", { class: n[0] === "cancelled" ? "no" : "go", onclick: function () {
+        if (n[0] === "cancelled" && !confirm("Cancel this booking? The rooms become free.")) return;
+        setStatus(b, n[0], "Booking is now " + n[0] + ".");
+      } }, n[1]));
+    });
+    if (["approved", "confirmed"].indexOf(b.status) >= 0)
+      row.append(h("a", { class: "btn", target: "_blank", rel: "noopener", href: waUrl(b, "Hello " + b.guest_name + ", your booking at Nestopia Homestay (" + fmt(b.check_in) + " to " + fmt(b.check_out) + ") is " + b.status + ".") }, "WhatsApp guest"));
+    card.append(row); box.append(card);
+  });
+}
+
+function addDays(d, n) { return new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10); }
+function drawCal() {
+  var start = $("#cstart").value, days = 30;
+  api("/calendar?start=" + start + "&days=" + days).then(function (d) {
+    var t = h("table"), hr = h("tr", {}, h("th", { class: "l" }, "Room"));
+    for (var i = 0; i < days; i++) { var ds = addDays(start, i); hr.append(h("th", {}, ds.slice(8) + (ds.slice(8) === "01" || i === 0 ? "/" + ds.slice(5, 7) : ""))); }
+    t.append(hr);
+    ROOMS.forEach(function (r) {
+      var tr = h("tr", {}, h("th", { class: "l" }, roomName(r)));
+      for (var i = 0; i < days; i++) {
+        var ds = addDays(start, i);
+        var hit = d.items.filter(function (x) { return x.room_id === r && x.check_in <= ds && ds < x.check_out; })[0];
+        tr.append(hit ? h("td", { class: hit.status, title: "#" + hit.id + " " + hit.guest_name + " (" + hit.status + ")" }, hit.guest_name.slice(0, 1).toUpperCase()) : h("td"));
+      }
+      t.append(tr);
+    });
+    $("#calbox").innerHTML = ""; $("#calbox").append(t);
+  }).catch(function (e) { say(e.message, "bad"); });
+}
+
+$("#lbtn").onclick = function () {
+  $("#lerr").textContent = "";
+  api("/login", { password: $("#pw").value }).then(function () { $("#pw").value = ""; showApp(); })
+    .catch(function (e) { $("#lerr").textContent = e.message; });
+};
+$("#pw").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#lbtn").click(); });
+$("#out").onclick = function () { api("/logout", {}).then(showLogin); };
+$("#tabs").onclick = function (e) {
+  var t = e.target.dataset && e.target.dataset.t; if (!t) return;
+  say("");
+  ["req", "all", "cal", "add"].forEach(function (x) { $("#" + x).hidden = x !== t; });
+  Array.prototype.forEach.call($("#tabs").children, function (b) { b.classList.toggle("on", b.dataset.t === t); });
+  if (t === "cal") drawCal();
+};
+$("#cstart").value = new Date().toISOString().slice(0, 10);
+$("#cstart").onchange = drawCal;
+$("#cprev").onclick = function () { $("#cstart").value = addDays($("#cstart").value, -30); drawCal(); };
+$("#cnext").onclick = function () { $("#cstart").value = addDays($("#cstart").value, 30); drawCal(); };
+
+var rs = $("#addf").elements.room_id;
+ROOMS.forEach(function (r) { rs.append(h("option", { value: r }, roomName(r))); });
+$("#addf").elements.unit.onchange = function () { $("#roomlbl").hidden = this.value !== "room"; };
+$("#addf").onsubmit = function (e) {
+  e.preventDefault();
+  var f = e.target, body = {};
+  Array.prototype.forEach.call(f.elements, function (x) { if (x.name) body[x.name] = x.value; });
+  api("/bookings", body).then(function () { say("Booking saved.", "ok"); f.reset(); return refresh(); })
+    .catch(function (er) { say(er.message, "bad"); });
+};
+
+api("/me").then(showApp).catch(showLogin);
+</script>
+</body>
+</html>
