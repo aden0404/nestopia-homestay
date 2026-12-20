@@ -35,6 +35,14 @@ th.l{position:sticky;left:0;background:var(--card);min-width:70px}
 td.approved,td.confirmed{background:var(--ok);color:#fff}
 td.completed{background:#7d8c86;color:#fff}
 td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4px,transparent 4px,transparent 8px)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:.6rem}
+.mh{text-align:center;font-size:.75rem;opacity:.7;padding:.2rem 0}
+.mcell{min-height:62px;padding:.25rem;text-align:left;display:flex;flex-direction:column;gap:1px;font-size:.72rem;border-radius:4px;line-height:1.25}
+.mcell b{font-size:.85rem}.mcell.out{opacity:.4}
+.mcell.some{background:color-mix(in srgb,var(--pend) 32%,var(--card))}
+.mcell.full{background:color-mix(in srgb,var(--bad) 38%,var(--card))}
+.mcell.dbl{outline:2px solid var(--bad)}.mcell.today{border:2px solid var(--gold)}
+.mcell .pdot{color:var(--pend);font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -62,12 +70,28 @@ td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4p
   <div id="all" hidden></div>
   <div id="cal" hidden>
     <div class="row" style="margin-bottom:.7rem">
-      <button id="cprev">&larr; Earlier</button>
-      <input type="date" id="cstart" style="width:auto">
-      <button id="cnext">Later &rarr;</button>
+      <button id="vmonth" class="on">Month</button>
+      <button id="vroom">By room</button>
     </div>
-    <div class="cal card" id="calbox"></div>
-    <p class="muted">Green = approved or confirmed, grey = completed, striped = pending request. Hover or tap a cell for the guest name.</p>
+    <div id="monthv">
+      <div class="row" style="margin-bottom:.6rem;justify-content:space-between">
+        <button id="mprev">&larr;</button>
+        <strong id="mtitle"></strong>
+        <span class="row"><button id="mtoday">Today</button><button id="mnext">&rarr;</button></span>
+      </div>
+      <div id="mgrid" class="mgrid"></div>
+      <p class="muted">Each day shows how many of the 8 rooms are held. Amber = some rooms booked, red = fully booked, "req" = pending requests that do not hold rooms yet. A red <b>!</b> means a room is double-booked. Tap a day for details.</p>
+      <div id="mday" class="card" hidden></div>
+    </div>
+    <div id="roomv" hidden>
+      <div class="row" style="margin-bottom:.7rem">
+        <button id="cprev">&larr; Earlier</button>
+        <input type="date" id="cstart" style="width:auto">
+        <button id="cnext">Later &rarr;</button>
+      </div>
+      <div class="cal card" id="calbox"></div>
+      <p class="muted">Green = approved or confirmed, grey = completed, striped = pending. Tap a cell for the guest name.</p>
+    </div>
   </div>
   <div id="add" hidden>
     <form class="card" id="addf">
@@ -86,6 +110,7 @@ td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4p
       </div>
       <label style="margin:.7rem 0">Notes<textarea name="notes" rows="2"></textarea></label>
       <button class="go" type="submit">Save booking</button>
+      <p class="muted">Only Approved, Confirmed and Completed bookings hold rooms. A Pending booking does not block anything.</p>
     </form>
   </div>
 </section>
@@ -207,7 +232,7 @@ function drawAll() {
 }
 
 function addDays(d, n) { return new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10); }
-function drawCal() {
+function drawRoomGrid() {
   var start = $("#cstart").value, days = 30;
   api("/calendar?start=" + start + "&days=" + days).then(function (d) {
     var t = h("table"), hr = h("tr", {}, h("th", { class: "l" }, "Room"));
@@ -226,6 +251,59 @@ function drawCal() {
   }).catch(function (e) { say(e.message, "bad"); });
 }
 
+var SHOWN = ["pending", "approved", "confirmed", "completed"];
+var calMonth = new Date().toISOString().slice(0, 7) + "-01";
+function dayInfo(ds) {
+  var held = {}, pend = 0, list = [];
+  data.forEach(function (b) {
+    if (SHOWN.indexOf(b.status) < 0 || !(b.check_in <= ds && ds < b.check_out)) return;
+    list.push(b);
+    if (b.status === "pending") { pend++; return; }
+    (b.rooms ? b.rooms.split(",") : []).forEach(function (r) { held[r] = (held[r] || 0) + 1; });
+  });
+  return { held: held, pend: pend, list: list };
+}
+function chip(label, free) { return h("span", { class: "tag " + (free ? "s-approved" : "s-cancelled") }, label + ": " + (free ? "free" : "booked")); }
+function showDay(ds) {
+  var info = dayInfo(ds), box = $("#mday"); box.innerHTML = ""; box.hidden = false;
+  var f1 = ROOMS.slice(0, 4).every(function (r) { return !info.held[r]; });
+  var f2 = ROOMS.slice(4).every(function (r) { return !info.held[r]; });
+  box.append(h("h3", { style: "margin:0 0 .5rem" }, fmt(ds)),
+    h("div", { class: "row", style: "margin-bottom:.6rem" }, chip("Whole house", f1 && f2), chip("First floor", f1), chip("Second floor", f2)));
+  var dbl = Object.keys(info.held).filter(function (r) { return info.held[r] > 1; });
+  if (dbl.length) box.append(h("p", { class: "msg bad" }, "Double-booked: " + dbl.map(roomName).join(", ") + ". Cancel one of these bookings."));
+  var free = ROOMS.filter(function (r) { return !info.held[r]; });
+  box.append(h("p", { class: "muted" }, free.length === ROOMS.length ? "All 8 rooms are free." : free.length ? "Free rooms: " + free.map(roomName).join(", ") : "No rooms free."));
+  if (!info.list.length) box.append(h("p", { class: "muted" }, "No bookings or requests on this day."));
+  info.list.forEach(function (b) { box.append(h("div", { class: "card" }, head(b), details(b))); });
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function drawMonth() {
+  var d = new Date(calMonth + "T00:00:00Z");
+  $("#mtitle").textContent = d.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+  var start = addDays(calMonth, -((d.getUTCDay() + 6) % 7));
+  var grid = $("#mgrid"); grid.innerHTML = "";
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (n) { grid.append(h("div", { class: "mh" }, n)); });
+  var today = new Date().toISOString().slice(0, 10);
+  for (var i = 0; i < 42; i++) {
+    (function (ds) {
+      var info = dayInfo(ds), n = Object.keys(info.held).length;
+      var dbl = Object.keys(info.held).some(function (r) { return info.held[r] > 1; });
+      var cls = "mcell" + (ds.slice(0, 7) === calMonth.slice(0, 7) ? "" : " out") + (n === ROOMS.length ? " full" : n ? " some" : "") + (dbl ? " dbl" : "") + (ds === today ? " today" : "");
+      grid.append(h("button", { class: cls, onclick: function () { showDay(ds); } },
+        h("b", {}, String(Number(ds.slice(8)))), n ? h("span", {}, n + "/8 rooms") : null,
+        info.pend ? h("span", { class: "pdot" }, info.pend + " req") : null, dbl ? h("span", { class: "pdot" }, "!") : null));
+    })(addDays(start, i));
+  }
+}
+function drawCal() { if ($("#monthv").hidden) drawRoomGrid(); else drawMonth(); }
+function moveMonth(n) { var d = new Date(calMonth + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); calMonth = d.toISOString().slice(0, 10); $("#mday").hidden = true; drawMonth(); }
+function setView(m) {
+  $("#monthv").hidden = !m; $("#roomv").hidden = m;
+  $("#vmonth").classList.toggle("on", m); $("#vroom").classList.toggle("on", !m);
+  drawCal();
+}
+
 $("#lbtn").onclick = function () {
   $("#lerr").textContent = "";
   api("/login", { password: $("#pw").value }).then(function () { $("#pw").value = ""; showApp(); })
@@ -241,9 +319,14 @@ $("#tabs").onclick = function (e) {
   if (t === "cal") drawCal();
 };
 $("#cstart").value = new Date().toISOString().slice(0, 10);
-$("#cstart").onchange = drawCal;
-$("#cprev").onclick = function () { $("#cstart").value = addDays($("#cstart").value, -30); drawCal(); };
-$("#cnext").onclick = function () { $("#cstart").value = addDays($("#cstart").value, 30); drawCal(); };
+$("#cstart").onchange = drawRoomGrid;
+$("#cprev").onclick = function () { $("#cstart").value = addDays($("#cstart").value, -30); drawRoomGrid(); };
+$("#mprev").onclick = function () { moveMonth(-1); };
+$("#mnext").onclick = function () { moveMonth(1); };
+$("#mtoday").onclick = function () { calMonth = new Date().toISOString().slice(0, 7) + "-01"; $("#mday").hidden = true; drawMonth(); };
+$("#vmonth").onclick = function () { setView(true); };
+$("#vroom").onclick = function () { setView(false); };
+$("#cnext").onclick = function () { $("#cstart").value = addDays($("#cstart").value, 30); drawRoomGrid(); };
 
 var rs = $("#addf").elements.room_id;
 ROOMS.forEach(function (r) { rs.append(h("option", { value: r }, roomName(r))); });
