@@ -68,7 +68,7 @@
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
     <div class="two"><label>Check-in<input type="date" name="a" required></label><label>Check-out<input type="date" name="b" required></label></div>
     <div class="two"><label>Guests<input type="number" name="g" min="1" max="40" value="2" required></label>
-    <label>I want to book<select name="t"><option>One room</option><option>First floor</option><option>Second floor</option><option>Entire house</option></select></label></div>
+    <label>I want to book<select name="t"><option value="room">One room</option><option value="floor1">First floor</option><option value="floor2">Second floor</option><option value="house">Entire house</option></select></label></div>
     <label>Anything else (optional)<textarea name="m" rows="3"></textarea></label>
     <button class="btn" type="submit">Send request</button>
     <p class="note" id="err" role="alert"></p>
