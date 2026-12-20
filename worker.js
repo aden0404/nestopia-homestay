@@ -288,7 +288,7 @@ async function handleAdmin(request, env, url) {
     return reply({ ok: true, id });
   }
 
-  const m = path.match(/^\/bookings\/(\d+)\/(status|assign|payment)$/);
+  const m = path.match(/^\/bookings\/(\d+)\/(status|assign|payment|edit)$/);
   if (m && method === "POST") {
     const id = Number(m[1]);
     let b;
@@ -298,12 +298,52 @@ async function handleAdmin(request, env, url) {
 
     if (m[2] === "assign") {
       if (cur.unit_type !== "room") return reply({ error: "Only single-room bookings need a room." }, 400);
-      if (cur.status !== "pending") return reply({ error: "Assign the room while the request is pending." }, 400);
+      if (["cancelled", "rejected", "completed"].includes(cur.status)) return reply({ error: "This booking is closed." }, 400);
       if (!ROOM_IDS.includes(b.room_id)) return reply({ error: "Choose a room." }, 400);
-      await env.DB.batch([
-        env.DB.prepare("DELETE FROM booking_rooms WHERE booking_id = ?").bind(id),
-        env.DB.prepare("INSERT INTO booking_rooms (booking_id, room_id) VALUES (?, ?)").bind(id, b.room_id)
+      if (cur.status === "pending") {
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM booking_rooms WHERE booking_id = ?").bind(id),
+          env.DB.prepare("INSERT INTO booking_rooms (booking_id, room_id) VALUES (?, ?)").bind(id, b.room_id)
+        ]);
+        return reply({ ok: true });
+      }
+      // Booking already holds rooms: swap only if the new room is free.
+      const old = await env.DB.prepare("SELECT room_id FROM booking_rooms WHERE booking_id = ?").bind(id).all();
+      const res = await env.DB.batch([
+        env.DB.prepare("DELETE FROM booking_rooms WHERE booking_id = ?1").bind(id),
+        env.DB.prepare(
+          `INSERT INTO booking_rooms (booking_id, room_id) SELECT ?1, ?2 WHERE NOT EXISTS (
+             SELECT 1 FROM booking_rooms oth JOIN bookings ob ON ob.id = oth.booking_id
+             WHERE oth.room_id = ?2 AND oth.booking_id <> ?1 AND ob.status IN ('approved','confirmed','completed')
+             AND ob.check_in < ?3 AND ob.check_out > ?4)`
+        ).bind(id, b.room_id, cur.check_out, cur.check_in)
       ]);
+      if (!res[1].meta.changes) {
+        await env.DB.batch(old.results.map(r => env.DB.prepare("INSERT INTO booking_rooms (booking_id, room_id) VALUES (?, ?)").bind(id, r.room_id)));
+        return reply({ error: "That room is already booked for these dates." }, 409);
+      }
+      return reply({ ok: true });
+    }
+
+    if (m[2] === "edit") {
+      if (["cancelled", "rejected", "completed"].includes(cur.status)) return reply({ error: "This booking is closed and cannot be edited." }, 400);
+      const name = String(b.name || "").trim();
+      const phone = String(b.phone || "").replace(/[^\d+]/g, "");
+      const guests = Number(b.guests) || 1;
+      const notes = String(b.notes || "").trim().slice(0, 500);
+      const ci = String(b.check_in || ""), co = String(b.check_out || "");
+      if (name.length < 2) return reply({ error: "Enter the guest name." }, 400);
+      if (!isDate(ci) || !isDate(co) || co <= ci) return reply({ error: "Check the dates." }, 400);
+      const sql = BLOCKING_LIST.includes(cur.status)
+        ? `UPDATE bookings SET guest_name = ?1, phone = ?2, guests = ?3, notes = ?4, check_in = ?5, check_out = ?6 WHERE id = ?7
+           AND NOT EXISTS (SELECT 1 FROM booking_rooms mine
+             JOIN booking_rooms oth ON oth.room_id = mine.room_id AND oth.booking_id <> mine.booking_id
+             JOIN bookings ob ON ob.id = oth.booking_id
+             WHERE mine.booking_id = ?7 AND ob.status IN ('approved','confirmed','completed')
+             AND ob.check_in < ?6 AND ob.check_out > ?5)`
+        : "UPDATE bookings SET guest_name = ?1, phone = ?2, guests = ?3, notes = ?4, check_in = ?5, check_out = ?6 WHERE id = ?7";
+      const r = await env.DB.prepare(sql).bind(name, phone, guests, notes || null, ci, co, id).run();
+      if (!r.meta.changes) return reply({ error: "Those dates overlap another booking for the same room(s). Check the calendar." }, 409);
       return reply({ ok: true });
     }
 

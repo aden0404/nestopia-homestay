@@ -6,35 +6,42 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Nestopia admin</title>
 <style>
-:root{--bg:#f3f6f5;--ink:#1d2622;--card:#fff;--line:#cfd9d5;--pine:#1f3a33;--gold:#b9791c;--bad:#a3281f;--ok:#2a6b45;--pend:#d9a441}
-@media(prefers-color-scheme:dark){:root{--bg:#121a17;--ink:#e8eeeb;--card:#18221e;--line:#2b3a35;--pine:#7fb3a3;--gold:#e3a443;--bad:#f08a80;--ok:#6fcf97;--pend:#e3a443}}
+:root{--bg:#f3f6f5;--ink:#1d2622;--card:#fff;--line:#cfd9d5;--pine:#1f3a33;--gold:#b9791c;--bad:#a3281f;--ok:#2a6b45;--pend:#b9791c;--okbg:#e2f1e8;--badbg:#f7e1de}
+@media(prefers-color-scheme:dark){:root{--bg:#121a17;--ink:#e8eeeb;--card:#18221e;--line:#2b3a35;--pine:#7fb3a3;--gold:#e3a443;--bad:#f08a80;--ok:#6fcf97;--pend:#e3a443;--okbg:#1d3a2b;--badbg:#472320}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:1rem}
-h1{font-size:1.4rem;margin:0;color:var(--pine)}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.wrap{max-width:900px;margin:0 auto;padding:1rem}
+h1{font-size:1.4rem;margin:0;color:var(--pine)}h2{font-size:1.1rem;margin:1.2rem 0 .5rem;color:var(--pine)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
 nav{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
-button,.btn{font:inherit;padding:.55rem .9rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:5px;cursor:pointer;text-decoration:none;display:inline-block}
+button,.btn{font:inherit;padding:.6rem 1rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:not-allowed}
 button.on{background:var(--pine);color:var(--bg);border-color:var(--pine)}
-button.go{background:var(--gold);color:#1a1208;border-color:var(--gold);font-weight:700}
-button.no{color:var(--bad)}
+button.go{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}
+button.no{color:var(--bad);border-color:var(--bad)}
 input,select,textarea{font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
 label{display:grid;gap:.2rem;font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.9rem;margin-bottom:.8rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;margin-bottom:.9rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .grid{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.tag{font-size:.78rem;padding:.1rem .5rem;border-radius:99px;border:1px solid currentColor}
+.badge{font-size:.8rem;font-weight:700;padding:.15rem .6rem;border-radius:99px;border:1.5px solid currentColor}
 .s-pending{color:var(--pend)}.s-approved,.s-confirmed{color:var(--ok)}.s-cancelled,.s-rejected{color:var(--bad)}.s-completed{opacity:.7}
 .muted{opacity:.75;font-size:.9rem}
-.msg{padding:.6rem .8rem;border-radius:5px;margin-bottom:.8rem;background:var(--card);border:1px solid var(--line)}
-.msg.bad{color:var(--bad);border-color:var(--bad)}.msg.ok{color:var(--ok);border-color:var(--ok)}
-.cal{overflow-x:auto}
-table{border-collapse:collapse;font-size:.75rem}
-th,td{border:1px solid var(--line);min-width:30px;height:30px;text-align:center;padding:0}
-th.l{position:sticky;left:0;background:var(--card);min-width:70px}
-td.approved,td.confirmed{background:var(--ok);color:#fff}
-td.completed{background:#7d8c86;color:#fff}
-td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4px,transparent 4px,transparent 8px)}
+.msg{padding:.7rem .9rem;border-radius:6px;margin-bottom:.8rem;border:1px solid var(--line);background:var(--card)}
+.msg.bad{color:var(--bad);border-color:var(--bad);background:var(--badbg)}.msg.ok{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+.steps{display:flex;gap:.3rem;margin:.6rem 0;font-size:.75rem}
+.steps span{flex:1;text-align:center;padding:.2rem 0;border-bottom:4px solid var(--line);opacity:.6}
+.steps span.done{border-color:var(--ok);opacity:1}.steps span.now{border-color:var(--ok);opacity:1;font-weight:700}
+.next{background:var(--okbg);border-radius:6px;padding:.45rem .7rem;margin:.6rem 0;font-size:.92rem}
+.avail{border-radius:6px;padding:.5rem .7rem;margin:.6rem 0;font-size:.92rem}
+.avail.ok{background:var(--okbg);color:var(--ok)}.avail.bad{background:var(--badbg);color:var(--bad)}
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.4rem 0}
+.rb{padding:.5rem .2rem;text-align:center;font-size:.85rem;border-radius:6px;border:2px solid var(--ok);background:var(--okbg);color:var(--ink)}
+.rb small{display:block;font-size:.7rem;opacity:.75}
+.rb.busy{border-color:var(--bad);background:var(--badbg);opacity:.75}
+.rb.sel{background:var(--ok);color:#fff}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.3rem .8rem;font-size:.93rem;margin:.4rem 0}
+.info b{opacity:.65;font-weight:600;font-size:.78rem;display:block;text-transform:uppercase;letter-spacing:.03em}
 .mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:.6rem}
 .mh{text-align:center;font-size:.75rem;opacity:.7;padding:.2rem 0}
 .mcell{min-height:62px;padding:.25rem;text-align:left;display:flex;flex-direction:column;gap:1px;font-size:.72rem;border-radius:4px;line-height:1.25}
@@ -43,6 +50,11 @@ td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4p
 .mcell.full{background:color-mix(in srgb,var(--bad) 38%,var(--card))}
 .mcell.dbl{outline:2px solid var(--bad)}.mcell.today{border:2px solid var(--gold)}
 .mcell .pdot{color:var(--pend);font-weight:700}
+.cal{overflow-x:auto}table{border-collapse:collapse;font-size:.75rem}
+th,td{border:1px solid var(--line);min-width:30px;height:30px;text-align:center;padding:0}
+th.l{position:sticky;left:0;background:var(--card);min-width:64px}
+td.approved,td.confirmed{background:var(--ok);color:#fff;cursor:pointer}td.completed{background:#7d8c86;color:#fff;cursor:pointer}
+td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4px,transparent 4px,transparent 8px);cursor:pointer}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -52,6 +64,7 @@ td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4p
   <h1>Nestopia admin</h1>
   <div class="card" style="max-width:360px;margin-top:1rem">
     <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+    <label style="display:flex;gap:.4rem;align-items:center;margin:.5rem 0"><input type="checkbox" id="showpw" style="width:auto"> Show password</label>
     <p class="muted" id="lerr" role="alert"></p>
     <button class="go" id="lbtn">Sign in</button>
   </div>
@@ -60,57 +73,58 @@ td.pending{background:repeating-linear-gradient(45deg,var(--pend),var(--pend) 4p
 <section id="app" hidden>
   <header><h1>Nestopia admin</h1><button id="out">Log out</button></header>
   <nav id="tabs">
-    <button data-t="req" class="on">Requests</button>
-    <button data-t="all">All bookings</button>
+    <button data-t="home" class="on">Home</button>
+    <button data-t="req">Requests</button>
     <button data-t="cal">Calendar</button>
+    <button data-t="all">All bookings</button>
     <button data-t="add">Add booking</button>
   </nav>
-  <div id="note" class="msg" hidden></div>
-  <div id="req"></div>
-  <div id="all" hidden></div>
+  <div id="note" class="msg" hidden role="status"></div>
+  <div id="home"></div>
+  <div id="req" hidden></div>
   <div id="cal" hidden>
-    <div class="row" style="margin-bottom:.7rem">
-      <button id="vmonth" class="on">Month</button>
-      <button id="vroom">By room</button>
-    </div>
+    <div class="row" style="margin-bottom:.7rem"><button id="vmonth" class="on">Month</button><button id="vroom">By room</button></div>
     <div id="monthv">
       <div class="row" style="margin-bottom:.6rem;justify-content:space-between">
-        <button id="mprev">&larr;</button>
-        <strong id="mtitle"></strong>
+        <button id="mprev">&larr;</button><strong id="mtitle"></strong>
         <span class="row"><button id="mtoday">Today</button><button id="mnext">&rarr;</button></span>
       </div>
       <div id="mgrid" class="mgrid"></div>
-      <p class="muted">Each day shows how many of the 8 rooms are held. Amber = some rooms booked, red = fully booked, "req" = pending requests that do not hold rooms yet. A red <b>!</b> means a room is double-booked. Tap a day for details.</p>
-      <div id="mday" class="card" hidden></div>
+      <p class="muted">Each day shows how many of the 8 rooms are booked. Amber = some booked, red = all 8 booked, "req" = new requests waiting. A red ! means a room is double-booked. <b>Tap a day</b> to see and manage its bookings.</p>
+      <div id="mday" hidden></div>
     </div>
     <div id="roomv" hidden>
-      <div class="row" style="margin-bottom:.7rem">
-        <button id="cprev">&larr; Earlier</button>
-        <input type="date" id="cstart" style="width:auto">
-        <button id="cnext">Later &rarr;</button>
-      </div>
+      <div class="row" style="margin-bottom:.7rem"><button id="cprev">&larr; Earlier</button><input type="date" id="cstart" style="width:auto"><button id="cnext">Later &rarr;</button></div>
       <div class="cal card" id="calbox"></div>
-      <p class="muted">Green = approved or confirmed, grey = completed, striped = pending. Tap a cell for the guest name.</p>
+      <p class="muted">Green = approved/confirmed, grey = completed, striped = new request. Tap a coloured cell to open that booking.</p>
+      <div id="rdetail"></div>
     </div>
+  </div>
+  <div id="all" hidden>
+    <div class="row" style="margin-bottom:.7rem">
+      <select id="fstat" style="width:auto"><option value="">All statuses</option><option value="approved">Approved</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="closed">Cancelled / rejected</option></select>
+      <input id="fq" placeholder="Search name or phone" style="flex:1;min-width:160px">
+    </div>
+    <div id="alll"></div>
   </div>
   <div id="add" hidden>
     <form class="card" id="addf">
       <div class="grid">
         <label>Guest name<input name="name" required></label>
         <label>Phone<input name="phone" type="tel"></label>
-        <label>Booking<select name="unit"><option value="room">One room</option><option value="floor1">First floor</option><option value="floor2">Second floor</option><option value="house">Entire house</option></select></label>
-        <label id="roomlbl">Room<select name="room_id"></select></label>
+        <label>What is booked<select name="unit"><option value="room">One room</option><option value="floor1">Floor 1 (Rooms 1-4)</option><option value="floor2">Floor 2 (Rooms 5-8)</option><option value="house">Entire house (Rooms 1-8)</option></select></label>
+        <label id="roomlbl">Which room<select name="room_id"></select></label>
         <label>Check-in<input name="check_in" type="date" required></label>
         <label>Check-out<input name="check_out" type="date" required></label>
         <label>Guests<input name="guests" type="number" min="1" value="2"></label>
         <label>Total (₹)<input name="total_amount" type="number" min="0"></label>
         <label>Advance paid (₹)<input name="advance_paid" type="number" min="0" value="0"></label>
-        <label>Status<select name="status"><option value="approved">Approved</option><option value="confirmed">Confirmed (advance received)</option><option value="pending">Pending</option></select></label>
+        <label>Status<select name="status"><option value="approved">Approved</option><option value="confirmed">Confirmed (advance received)</option><option value="pending">Pending (does not hold rooms)</option></select></label>
         <label>Came from<select name="source"><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="walkin">Walk-in</option><option value="other">Other</option></select></label>
       </div>
+      <div id="addcheck" class="avail" hidden></div>
       <label style="margin:.7rem 0">Notes<textarea name="notes" rows="2"></textarea></label>
       <button class="go" type="submit">Save booking</button>
-      <p class="muted">Only Approved, Confirmed and Completed bookings hold rooms. A Pending booking does not block anything.</p>
     </form>
   </div>
 </section>
@@ -122,9 +136,10 @@ function h(tag, attrs) {
   var e = document.createElement(tag);
   Object.keys(attrs || {}).forEach(function (k) {
     var v = attrs[k];
+    if (v === false || v === null || v === undefined) return;
     if (k === "class") e.className = v;
     else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v);
+    else e.setAttribute(k, v === true ? "" : v);
   });
   Array.prototype.slice.call(arguments, 2).forEach(function add(c) {
     if (Array.isArray(c)) return c.forEach(add);
@@ -145,200 +160,278 @@ function api(path, body) {
   });
 }
 function say(text, kind) {
-  var n = $("#note"); n.textContent = text; n.className = "msg " + (kind || ""); n.hidden = !text;
-  if (text) window.scrollTo(0, 0);
+  var n = $("#note"); n.textContent = text || ""; n.className = "msg " + (kind || ""); n.hidden = !text;
+  if (text) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function showLogin() { $("#app").hidden = true; $("#login").hidden = false; }
 function showApp() { $("#login").hidden = true; $("#app").hidden = false; refresh(); }
+
+/* ---------- helpers ---------- */
 var ROOMS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
-function roomName(r) { return (r <= "R4" ? "Floor 1 · " : "Floor 2 · ") + "Room " + ((Number(r.slice(1)) - 1) % 4 + 1); }
+var HOLD = ["approved", "confirmed", "completed"], SHOWN = ["pending"].concat(HOLD);
+var LABEL = { pending: "New request", approved: "Approved, waiting for advance", confirmed: "Confirmed", completed: "Completed", cancelled: "Cancelled", rejected: "Rejected" };
+var NEXTSTEP = {
+  pending: "Next step: check the rooms are free (green below), then press Approve.",
+  approved: "Next step: message the guest, collect the advance payment, enter it below and press Confirm.",
+  confirmed: "Next step: host the guest. After check-out, press Completed."
+};
+function today() { return new Date(Date.now() + 19800000).toISOString().slice(0, 10); }
+function addDays(d, n) { return new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10); }
+function rn(r) { return "Room " + r.slice(1); }
+function fl(r) { return Number(r.slice(1)) <= 4 ? "Floor 1" : "Floor 2"; }
 function fmt(d) { return new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
 function nights(b) { return Math.round((Date.parse(b.check_out) - Date.parse(b.check_in)) / 864e5); }
-function unitText(b) { return b.unit_type === "room" ? "One room" : b.unit_type === "house" ? "Entire house" : (b.floor === 1 ? "First floor" : "Second floor"); }
+function roomsOf(b) { return b.rooms ? b.rooms.split(",") : []; }
+function unitText(b) { return b.unit_type === "room" ? "One room" : b.unit_type === "house" ? "Entire house (Rooms 1-8)" : (b.floor === 1 ? "Floor 1 (Rooms 1-4)" : "Floor 2 (Rooms 5-8)"); }
 function waUrl(b, text) {
   var d = String(b.phone || "").replace(/\D/g, "");
   if (d.length === 10) d = "91" + d;
   return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
 }
+function holders(room, ci, co, exceptId) {
+  return data.filter(function (x) { return x.id !== exceptId && HOLD.indexOf(x.status) >= 0 && roomsOf(x).indexOf(room) >= 0 && x.check_in < co && x.check_out > ci; });
+}
+function blockers(b) {
+  var out = [];
+  roomsOf(b).forEach(function (r) { holders(r, b.check_in, b.check_out, b.id).forEach(function (x) { out.push(rn(r) + " is booked by #" + x.id + " " + x.guest_name + " (" + fmt(x.check_in) + " to " + fmt(x.check_out) + ")"); }); });
+  return out;
+}
 function act(promise, okText) {
   return promise.then(function () { say(okText, "ok"); return refresh(); }).catch(function (e) { say(e.message, "bad"); });
 }
-function setStatus(b, s, okText) { return act(api("/bookings/" + b.id + "/status", { status: s }), okText); }
 
-var data = [];
-function refresh() {
-  return api("/bookings").then(function (d) { data = d.bookings; drawReq(); drawAll(); if (!$("#cal").hidden) drawCal(); });
+/* ---------- the one booking card used everywhere ---------- */
+var data = [], selDay = null;
+function stepper(st) {
+  var order = ["pending", "approved", "confirmed", "completed"], at = order.indexOf(st);
+  return h("div", { class: "steps" }, ["Request", "Approved", "Confirmed", "Completed"].map(function (n, i) {
+    return h("span", { class: i < at ? "done" : i === at ? "now" : "" }, n);
+  }));
+}
+function picker(b) {
+  var box = h("div", {}, h("div", { class: "muted" }, "Which room? Green = free for these dates, red = already booked."));
+  var grid = h("div", { class: "rooms" });
+  ROOMS.forEach(function (r) {
+    var held = holders(r, b.check_in, b.check_out, b.id), sel = roomsOf(b)[0] === r;
+    grid.append(h("button", { class: "rb" + (sel ? " sel" : held.length ? " busy" : ""), disabled: held.length > 0 && !sel, title: held.length ? "Booked by " + held[0].guest_name : "Free",
+      onclick: function () { if (!sel) act(api("/bookings/" + b.id + "/assign", { room_id: r }), rn(r) + " assigned."); } },
+      rn(r), h("small", {}, fl(r) + (sel ? " · chosen" : held.length ? " · booked" : " · free"))));
+  });
+  box.append(grid);
+  return box;
+}
+function availability(b) {
+  if (["cancelled", "rejected", "completed"].indexOf(b.status) >= 0) return null;
+  if (b.unit_type === "room") return picker(b);
+  if (b.status === "confirmed") return null;
+  var bl = blockers(b);
+  return bl.length ? h("div", { class: "avail bad" }, "Not free for these dates: ", bl.join("; "))
+    : h("div", { class: "avail ok" }, "All " + roomsOf(b).length + " rooms are free for these dates.");
+}
+function moneyBox(b) {
+  var t = h("input", { type: "number", min: "0", value: b.total_amount || "", placeholder: "Total ₹" });
+  var a = h("input", { type: "number", min: "0", value: b.advance_paid || "", placeholder: "Advance ₹" });
+  var bal = b.total_amount ? "Balance to collect: ₹" + (b.total_amount - (b.advance_paid || 0)) : "Enter the total to see the balance.";
+  var el = h("div", { style: "margin:.6rem 0" }, h("div", { class: "grid", style: "grid-template-columns:1fr 1fr" },
+    h("label", {}, "Total amount (₹)", t), h("label", {}, "Advance received (₹)", a)), h("div", { class: "muted" }, bal),
+    h("button", { style: "margin-top:.4rem", onclick: function () { act(api("/bookings/" + b.id + "/payment", { total_amount: t.value, advance_paid: a.value }), "Payment saved."); } }, "Save amounts"));
+  return { el: el, save: function () { return api("/bookings/" + b.id + "/payment", { total_amount: t.value, advance_paid: a.value }); }, adv: function () { return Number(a.value) || 0; } };
+}
+function editForm(b) {
+  var f = {};
+  function fld(label, name, type, val) { f[name] = h("input", { type: type, value: val || "", required: name === "name" }); return h("label", {}, label, f[name]); }
+  f.notes = h("textarea", { rows: "2" }); f.notes.value = b.notes || "";
+  var form = h("div", { class: "card", style: "background:var(--bg)", hidden: true },
+    h("div", { class: "grid" }, fld("Guest name", "name", "text", b.guest_name), fld("Phone", "phone", "tel", b.phone), fld("Guests", "guests", "number", b.guests),
+      fld("Check-in", "check_in", "date", b.check_in), fld("Check-out", "check_out", "date", b.check_out)),
+    h("label", { style: "margin:.6rem 0" }, "Notes", f.notes),
+    h("button", { class: "go", onclick: function () {
+      act(api("/bookings/" + b.id + "/edit", { name: f.name.value, phone: f.phone.value, guests: f.guests.value, check_in: f.check_in.value, check_out: f.check_out.value, notes: f.notes.value }), "Changes saved.");
+    } }, "Save changes"));
+  return form;
+}
+function card(b) {
+  var c = h("div", { class: "card" }), rooms = roomsOf(b), st = b.status, open = ["cancelled", "rejected", "completed"].indexOf(st) < 0;
+  c.append(h("div", { class: "row" }, h("strong", {}, "#" + b.id + "  " + b.guest_name), h("span", { class: "badge s-" + st }, LABEL[st]), h("span", { class: "muted" }, "via " + b.source)));
+  if (st !== "cancelled" && st !== "rejected") c.append(stepper(st));
+  c.append(h("div", { class: "info" },
+    h("div", {}, h("b", {}, "Stay"), fmt(b.check_in) + " to " + fmt(b.check_out) + " (" + nights(b) + " night" + (nights(b) > 1 ? "s" : "") + ")"),
+    h("div", {}, h("b", {}, "Guests"), String(b.guests)),
+    h("div", {}, h("b", {}, "Phone"), b.phone || "not given"),
+    h("div", {}, h("b", {}, "Booked"), unitText(b) + (rooms.length && b.unit_type === "room" ? ": " + rn(rooms[0]) : "")),
+    b.notes ? h("div", {}, h("b", {}, "Guest note"), b.notes) : null));
+  if (NEXTSTEP[st]) c.append(h("div", { class: "next" }, NEXTSTEP[st]));
+  var av = availability(b); if (av) c.append(av);
+  var mon = null;
+  if (st !== "pending" && st !== "rejected" && st !== "cancelled" || st === "completed") { mon = moneyBox(b); c.append(mon.el); }
+  var row = h("div", { class: "row" }), ed = open ? editForm(b) : null;
+  if (st === "pending") {
+    var why = !rooms.length ? "Choose a room first." : blockers(b).length ? "Rooms are not free." : "";
+    row.append(h("button", { class: "go", disabled: !!why, onclick: function () { act(api("/bookings/" + b.id + "/status", { status: "approved" }), "Approved. Now message the guest and ask for the advance."); } }, "Approve"));
+    if (why) row.append(h("span", { class: "muted" }, why));
+    row.append(h("button", { class: "no", onclick: function () { if (confirm("Reject this request?")) act(api("/bookings/" + b.id + "/status", { status: "rejected" }), "Request rejected."); } }, "Reject"));
+  }
+  if (st === "approved") row.append(h("button", { class: "go", onclick: function () {
+    if (mon.adv() <= 0) { say("Enter the advance you received first, then press Confirm.", "bad"); return; }
+    act(mon.save().then(function () { return api("/bookings/" + b.id + "/status", { status: "confirmed" }); }), "Booking confirmed.");
+  } }, "Confirm booking"));
+  if (st === "confirmed") row.append(h("button", { class: "go", onclick: function () { act(api("/bookings/" + b.id + "/status", { status: "completed" }), "Marked completed."); } }, "Guest checked out: Completed"));
+  if (open) {
+    row.append(h("button", { onclick: function () { ed.hidden = !ed.hidden; } }, "Edit details"));
+    if (st !== "pending") row.append(h("button", { class: "no", onclick: function () { if (confirm("Cancel this booking? The rooms become free.")) act(api("/bookings/" + b.id + "/status", { status: "cancelled" }), "Booking cancelled."); } }, "Cancel booking"));
+  }
+  if (open && b.phone) {
+    var msg = st === "confirmed" ? "Hello " + b.guest_name + ", your booking at Nestopia Homestay for " + fmt(b.check_in) + " to " + fmt(b.check_out) + " is confirmed. We look forward to hosting you."
+      : "Hello " + b.guest_name + ", thank you for your request at Nestopia Homestay for " + fmt(b.check_in) + " to " + fmt(b.check_out) + " (" + nights(b) + " nights). " + (st === "approved" ? "Your dates are available. To confirm, please pay an advance and reply here." : "We are checking availability and will reply shortly.");
+    row.append(h("a", { class: "btn", target: "_blank", rel: "noopener", href: waUrl(b, msg) }, "Message on WhatsApp"));
+  }
+  c.append(row); if (ed) c.append(ed);
+  return c;
 }
 
-function head(b) {
-  return h("div", { class: "row" },
-    h("strong", {}, "#" + b.id + " " + b.guest_name),
-    h("span", { class: "tag s-" + b.status }, b.status),
-    h("span", { class: "muted" }, b.source));
+/* ---------- tabs ---------- */
+function cards(list, empty) { return list.length ? list.map(card) : h("p", { class: "muted" }, empty); }
+function drawHome() {
+  var t = today(), box = $("#home"); box.innerHTML = "";
+  var pend = data.filter(function (b) { return b.status === "pending"; }), appr = data.filter(function (b) { return b.status === "approved"; });
+  if (!pend.length && !appr.length) box.append(h("div", { class: "msg ok" }, "Nothing needs your attention right now."));
+  if (pend.length) box.append(h("div", { class: "msg bad" }, pend.length + " new request" + (pend.length > 1 ? "s" : "") + " waiting for your answer. ", h("button", { onclick: function () { go("req"); } }, "Open requests")));
+  if (appr.length) box.append(h("div", { class: "msg" }, appr.length + " approved booking" + (appr.length > 1 ? "s" : "") + " waiting for the advance payment. ", h("button", { onclick: function () { $("#fstat").value = "approved"; go("all"); } }, "Show them")));
+  function sec(title, fn, empty) { box.append(h("h2", {}, title)); box.append.apply(box, [].concat(cards(data.filter(fn), empty))); }
+  var live = function (b) { return b.status === "approved" || b.status === "confirmed"; };
+  sec("Arriving today", function (b) { return live(b) && b.check_in === t; }, "No arrivals today.");
+  sec("Staying now", function (b) { return live(b) && b.check_in < t && t < b.check_out; }, "No guests staying now.");
+  sec("Leaving today", function (b) { return (live(b) || b.status === "completed") && b.check_out === t; }, "No check-outs today.");
+  sec("Arriving in the next 7 days", function (b) { return live(b) && b.check_in > t && b.check_in <= addDays(t, 7); }, "No arrivals this week.");
 }
-function details(b) {
-  return h("div", { class: "muted" },
-    unitText(b) + " · " + fmt(b.check_in) + " to " + fmt(b.check_out) + " (" + nights(b) + " nights) · " + b.guests + " guests",
-    h("br"), "Phone: " + (b.phone || "none") + (b.rooms ? " · Rooms: " + b.rooms.split(",").map(roomName).join(", ") : ""),
-    b.notes ? h("br") : null, b.notes ? "Note: " + b.notes : null);
-}
-
 function drawReq() {
-  var box = $("#req"); box.innerHTML = "";
   var list = data.filter(function (b) { return b.status === "pending"; });
   $("#tabs button[data-t=req]").textContent = "Requests" + (list.length ? " (" + list.length + ")" : "");
-  if (!list.length) box.append(h("p", { class: "muted" }, "No pending requests."));
-  list.forEach(function (b) {
-    var card = h("div", { class: "card" }, head(b), details(b));
-    var row = h("div", { class: "row", style: "margin-top:.6rem" });
-    if (b.unit_type === "room") {
-      var sel = h("select", { style: "width:auto" }, ROOMS.map(function (r) { var o = h("option", { value: r }, roomName(r)); if (b.rooms === r) o.selected = true; return o; }));
-      row.append(sel, h("button", { onclick: function () { act(api("/bookings/" + b.id + "/assign", { room_id: sel.value }), "Room assigned."); } }, "Assign room"));
-    }
-    row.append(
-      h("button", { class: "go", onclick: function () { setStatus(b, "approved", "Approved. Now message the guest with payment details."); } }, "Approve"),
-      h("button", { class: "no", onclick: function () { if (confirm("Reject this request?")) setStatus(b, "rejected", "Request rejected."); } }, "Reject"),
-      h("a", { class: "btn", target: "_blank", rel: "noopener", href: waUrl(b, "Hello " + b.guest_name + ", thank you for your request at Nestopia Homestay for " + fmt(b.check_in) + " to " + fmt(b.check_out) + ".") }, "WhatsApp guest"));
-    card.append(row); box.append(card);
-  });
+  var box = $("#req"); box.innerHTML = "";
+  box.append.apply(box, [].concat(cards(list, "No new requests. Guest requests from the website appear here.")));
 }
-
-function money(b) {
-  var t = h("input", { type: "number", min: "0", value: b.total_amount || "", placeholder: "Total ₹", style: "width:110px" });
-  var a = h("input", { type: "number", min: "0", value: b.advance_paid || 0, placeholder: "Advance ₹", style: "width:110px" });
-  var bal = b.total_amount ? "Balance ₹" + (b.total_amount - (b.advance_paid || 0)) : "Balance: set total";
-  return h("div", { class: "row", style: "margin-top:.5rem" }, t, a, h("span", { class: "muted" }, bal),
-    h("button", { onclick: function () { act(api("/bookings/" + b.id + "/payment", { total_amount: t.value, advance_paid: a.value }), "Payment saved."); } }, "Save payment"));
-}
-
-var NEXT = { approved: [["confirmed", "Confirm (advance received)"], ["cancelled", "Cancel"]], confirmed: [["completed", "Mark completed"], ["cancelled", "Cancel"]] };
 function drawAll() {
-  var box = $("#all"); box.innerHTML = "";
-  var list = data.filter(function (b) { return b.status !== "pending"; });
-  if (!list.length) box.append(h("p", { class: "muted" }, "No bookings yet."));
-  list.forEach(function (b) {
-    var card = h("div", { class: "card" }, head(b), details(b), money(b));
-    var row = h("div", { class: "row", style: "margin-top:.5rem" });
-    (NEXT[b.status] || []).forEach(function (n) {
-      row.append(h("button", { class: n[0] === "cancelled" ? "no" : "go", onclick: function () {
-        if (n[0] === "cancelled" && !confirm("Cancel this booking? The rooms become free.")) return;
-        setStatus(b, n[0], "Booking is now " + n[0] + ".");
-      } }, n[1]));
-    });
-    if (["approved", "confirmed"].indexOf(b.status) >= 0)
-      row.append(h("a", { class: "btn", target: "_blank", rel: "noopener", href: waUrl(b, "Hello " + b.guest_name + ", your booking at Nestopia Homestay (" + fmt(b.check_in) + " to " + fmt(b.check_out) + ") is " + b.status + ".") }, "WhatsApp guest"));
-    card.append(row); box.append(card);
+  var s = $("#fstat").value, q = $("#fq").value.toLowerCase(), box = $("#alll"); box.innerHTML = "";
+  var list = data.filter(function (b) {
+    if (b.status === "pending") return false;
+    if (s === "closed" ? ["cancelled", "rejected"].indexOf(b.status) < 0 : s && b.status !== s) return false;
+    return !q || (b.guest_name + " " + b.phone).toLowerCase().indexOf(q) >= 0;
   });
+  box.append.apply(box, [].concat(cards(list, "No bookings match.")));
 }
-
-function addDays(d, n) { return new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10); }
-function drawRoomGrid() {
-  var start = $("#cstart").value, days = 30;
-  api("/calendar?start=" + start + "&days=" + days).then(function (d) {
-    var t = h("table"), hr = h("tr", {}, h("th", { class: "l" }, "Room"));
-    for (var i = 0; i < days; i++) { var ds = addDays(start, i); hr.append(h("th", {}, ds.slice(8) + (ds.slice(8) === "01" || i === 0 ? "/" + ds.slice(5, 7) : ""))); }
-    t.append(hr);
-    ROOMS.forEach(function (r) {
-      var tr = h("tr", {}, h("th", { class: "l" }, roomName(r)));
-      for (var i = 0; i < days; i++) {
-        var ds = addDays(start, i);
-        var hit = d.items.filter(function (x) { return x.room_id === r && x.check_in <= ds && ds < x.check_out; })[0];
-        tr.append(hit ? h("td", { class: hit.status, title: "#" + hit.id + " " + hit.guest_name + " (" + hit.status + ")" }, hit.guest_name.slice(0, 1).toUpperCase()) : h("td"));
-      }
-      t.append(tr);
-    });
-    $("#calbox").innerHTML = ""; $("#calbox").append(t);
-  }).catch(function (e) { say(e.message, "bad"); });
-}
-
-var SHOWN = ["pending", "approved", "confirmed", "completed"];
-var calMonth = new Date().toISOString().slice(0, 7) + "-01";
 function dayInfo(ds) {
   var held = {}, pend = 0, list = [];
   data.forEach(function (b) {
     if (SHOWN.indexOf(b.status) < 0 || !(b.check_in <= ds && ds < b.check_out)) return;
     list.push(b);
     if (b.status === "pending") { pend++; return; }
-    (b.rooms ? b.rooms.split(",") : []).forEach(function (r) { held[r] = (held[r] || 0) + 1; });
+    roomsOf(b).forEach(function (r) { held[r] = (held[r] || 0) + 1; });
   });
   return { held: held, pend: pend, list: list };
 }
-function chip(label, free) { return h("span", { class: "tag " + (free ? "s-approved" : "s-cancelled") }, label + ": " + (free ? "free" : "booked")); }
+function chip(label, free) { return h("span", { class: "badge " + (free ? "s-approved" : "s-cancelled") }, label + ": " + (free ? "free" : "booked")); }
 function showDay(ds) {
+  selDay = ds;
   var info = dayInfo(ds), box = $("#mday"); box.innerHTML = ""; box.hidden = false;
-  var f1 = ROOMS.slice(0, 4).every(function (r) { return !info.held[r]; });
-  var f2 = ROOMS.slice(4).every(function (r) { return !info.held[r]; });
-  box.append(h("h3", { style: "margin:0 0 .5rem" }, fmt(ds)),
-    h("div", { class: "row", style: "margin-bottom:.6rem" }, chip("Whole house", f1 && f2), chip("First floor", f1), chip("Second floor", f2)));
+  var f1 = ROOMS.slice(0, 4).every(function (r) { return !info.held[r]; }), f2 = ROOMS.slice(4).every(function (r) { return !info.held[r]; });
   var dbl = Object.keys(info.held).filter(function (r) { return info.held[r] > 1; });
-  if (dbl.length) box.append(h("p", { class: "msg bad" }, "Double-booked: " + dbl.map(roomName).join(", ") + ". Cancel one of these bookings."));
   var free = ROOMS.filter(function (r) { return !info.held[r]; });
-  box.append(h("p", { class: "muted" }, free.length === ROOMS.length ? "All 8 rooms are free." : free.length ? "Free rooms: " + free.map(roomName).join(", ") : "No rooms free."));
-  if (!info.list.length) box.append(h("p", { class: "muted" }, "No bookings or requests on this day."));
-  info.list.forEach(function (b) { box.append(h("div", { class: "card" }, head(b), details(b))); });
+  box.append(h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, fmt(ds)),
+    h("div", { class: "row" }, chip("Whole house", f1 && f2), chip("Floor 1", f1), chip("Floor 2", f2)),
+    h("p", { class: "muted" }, free.length === 8 ? "All 8 rooms are free." : free.length ? "Free rooms: " + free.map(rn).join(", ") : "No rooms are free."),
+    dbl.length ? h("div", { class: "avail bad" }, "Double-booked: " + dbl.map(rn).join(", ") + ". Cancel one of these bookings.") : null));
+  box.append.apply(box, [].concat(cards(info.list, "No bookings or requests on this day.")));
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+var calMonth = today().slice(0, 7) + "-01";
 function drawMonth() {
   var d = new Date(calMonth + "T00:00:00Z");
   $("#mtitle").textContent = d.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
-  var start = addDays(calMonth, -((d.getUTCDay() + 6) % 7));
-  var grid = $("#mgrid"); grid.innerHTML = "";
+  var start = addDays(calMonth, -((d.getUTCDay() + 6) % 7)), grid = $("#mgrid"); grid.innerHTML = "";
   ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (n) { grid.append(h("div", { class: "mh" }, n)); });
-  var today = new Date().toISOString().slice(0, 10);
+  var t = today();
   for (var i = 0; i < 42; i++) {
     (function (ds) {
       var info = dayInfo(ds), n = Object.keys(info.held).length;
       var dbl = Object.keys(info.held).some(function (r) { return info.held[r] > 1; });
-      var cls = "mcell" + (ds.slice(0, 7) === calMonth.slice(0, 7) ? "" : " out") + (n === ROOMS.length ? " full" : n ? " some" : "") + (dbl ? " dbl" : "") + (ds === today ? " today" : "");
-      grid.append(h("button", { class: cls, onclick: function () { showDay(ds); } },
-        h("b", {}, String(Number(ds.slice(8)))), n ? h("span", {}, n + "/8 rooms") : null,
-        info.pend ? h("span", { class: "pdot" }, info.pend + " req") : null, dbl ? h("span", { class: "pdot" }, "!") : null));
+      var cls = "mcell" + (ds.slice(0, 7) === calMonth.slice(0, 7) ? "" : " out") + (n === 8 ? " full" : n ? " some" : "") + (dbl ? " dbl" : "") + (ds === t ? " today" : "");
+      grid.append(h("button", { class: cls, onclick: function () { showDay(ds); } }, h("b", {}, String(Number(ds.slice(8)))),
+        n ? h("span", {}, n + "/8 rooms") : null, info.pend ? h("span", { class: "pdot" }, info.pend + " req") : null, dbl ? h("span", { class: "pdot" }, "!") : null));
     })(addDays(start, i));
   }
 }
-function drawCal() { if ($("#monthv").hidden) drawRoomGrid(); else drawMonth(); }
-function moveMonth(n) { var d = new Date(calMonth + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); calMonth = d.toISOString().slice(0, 10); $("#mday").hidden = true; drawMonth(); }
-function setView(m) {
-  $("#monthv").hidden = !m; $("#roomv").hidden = m;
-  $("#vmonth").classList.toggle("on", m); $("#vroom").classList.toggle("on", !m);
-  drawCal();
+function drawRoomGrid() {
+  var start = $("#cstart").value, days = 30, tb = h("table"), hr = h("tr", {}, h("th", { class: "l" }, "Room"));
+  for (var i = 0; i < days; i++) { var ds = addDays(start, i); hr.append(h("th", {}, ds.slice(8) + (ds.slice(8) === "01" || i === 0 ? "/" + ds.slice(5, 7) : ""))); }
+  tb.append(hr);
+  ROOMS.forEach(function (r) {
+    var tr = h("tr", {}, h("th", { class: "l" }, rn(r)));
+    for (var i = 0; i < days; i++) {
+      var ds = addDays(start, i);
+      var hit = data.filter(function (b) { return SHOWN.indexOf(b.status) >= 0 && roomsOf(b).indexOf(r) >= 0 && b.check_in <= ds && ds < b.check_out; })[0];
+      tr.append(hit ? h("td", { class: hit.status, title: hit.guest_name, onclick: function () { var bx = $("#rdetail"); bx.innerHTML = ""; bx.append(card(hit)); } }, hit.guest_name.slice(0, 1).toUpperCase()) : h("td"));
+    }
+    tb.append(tr);
+  });
+  $("#calbox").innerHTML = ""; $("#calbox").append(tb);
+}
+function drawCal() { if ($("#monthv").hidden) { drawRoomGrid(); $("#rdetail").innerHTML = ""; } else { drawMonth(); if (selDay) showDay(selDay); } }
+function moveMonth(n) { var d = new Date(calMonth + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); calMonth = d.toISOString().slice(0, 10); selDay = null; $("#mday").hidden = true; drawMonth(); }
+function setView(m) { $("#monthv").hidden = !m; $("#roomv").hidden = m; $("#vmonth").classList.toggle("on", m); $("#vroom").classList.toggle("on", !m); drawCal(); }
+function go(t) {
+  say("");
+  ["home", "req", "cal", "all", "add"].forEach(function (x) { $("#" + x).hidden = x !== t; });
+  Array.prototype.forEach.call($("#tabs").children, function (b) { b.classList.toggle("on", b.dataset.t === t); });
+  if (t === "cal") drawCal(); if (t === "all") drawAll();
+  window.scrollTo(0, 0);
+}
+function refresh() {
+  return api("/bookings").then(function (d) {
+    data = d.bookings; drawHome(); drawReq(); drawAll(); checkAdd();
+    if (!$("#cal").hidden) drawCal();
+  });
 }
 
-$("#lbtn").onclick = function () {
-  $("#lerr").textContent = "";
-  api("/login", { password: $("#pw").value }).then(function () { $("#pw").value = ""; showApp(); })
-    .catch(function (e) { $("#lerr").textContent = e.message; });
-};
-$("#pw").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#lbtn").click(); });
-$("#out").onclick = function () { api("/logout", {}).then(showLogin); };
-$("#tabs").onclick = function (e) {
-  var t = e.target.dataset && e.target.dataset.t; if (!t) return;
-  say("");
-  ["req", "all", "cal", "add"].forEach(function (x) { $("#" + x).hidden = x !== t; });
-  Array.prototype.forEach.call($("#tabs").children, function (b) { b.classList.toggle("on", b.dataset.t === t); });
-  if (t === "cal") drawCal();
-};
-$("#cstart").value = new Date().toISOString().slice(0, 10);
-$("#cstart").onchange = drawRoomGrid;
-$("#cprev").onclick = function () { $("#cstart").value = addDays($("#cstart").value, -30); drawRoomGrid(); };
-$("#mprev").onclick = function () { moveMonth(-1); };
-$("#mnext").onclick = function () { moveMonth(1); };
-$("#mtoday").onclick = function () { calMonth = new Date().toISOString().slice(0, 7) + "-01"; $("#mday").hidden = true; drawMonth(); };
-$("#vmonth").onclick = function () { setView(true); };
-$("#vroom").onclick = function () { setView(false); };
-$("#cnext").onclick = function () { $("#cstart").value = addDays($("#cstart").value, 30); drawRoomGrid(); };
-
-var rs = $("#addf").elements.room_id;
-ROOMS.forEach(function (r) { rs.append(h("option", { value: r }, roomName(r))); });
-$("#addf").elements.unit.onchange = function () { $("#roomlbl").hidden = this.value !== "room"; };
+/* ---------- add booking with live check ---------- */
+function checkAdd() {
+  var f = $("#addf").elements, box = $("#addcheck"), u = f.unit.value;
+  $("#roomlbl").hidden = u !== "room";
+  var ci = f.check_in.value, co = f.check_out.value;
+  if (!ci || !co || co <= ci) { box.hidden = true; return; }
+  var need = u === "room" ? [f.room_id.value] : u === "floor1" ? ROOMS.slice(0, 4) : u === "floor2" ? ROOMS.slice(4) : ROOMS;
+  var bad = [];
+  need.forEach(function (r) { holders(r, ci, co, 0).forEach(function (x) { bad.push(rn(r) + " is booked by #" + x.id + " " + x.guest_name); }); });
+  box.hidden = false; box.className = "avail " + (bad.length ? "bad" : "ok");
+  box.textContent = bad.length ? "Not free: " + bad.join("; ") : "Free for these dates.";
+}
+ROOMS.forEach(function (r) { $("#addf").elements.room_id.append(h("option", { value: r }, rn(r) + " (" + fl(r) + ")")); });
+["unit", "room_id", "check_in", "check_out"].forEach(function (n) { $("#addf").elements[n].addEventListener("change", checkAdd); });
 $("#addf").onsubmit = function (e) {
   e.preventDefault();
   var f = e.target, body = {};
   Array.prototype.forEach.call(f.elements, function (x) { if (x.name) body[x.name] = x.value; });
-  api("/bookings", body).then(function () { say("Booking saved.", "ok"); f.reset(); return refresh(); })
-    .catch(function (er) { say(er.message, "bad"); });
+  api("/bookings", body).then(function () { say("Booking saved.", "ok"); f.reset(); return refresh(); }).catch(function (er) { say(er.message, "bad"); });
 };
 
+/* ---------- wiring ---------- */
+$("#lbtn").onclick = function () {
+  $("#lerr").textContent = "";
+  api("/login", { password: $("#pw").value }).then(function () { $("#pw").value = ""; showApp(); }).catch(function (e) { $("#lerr").textContent = e.message; });
+};
+$("#pw").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#lbtn").click(); });
+$("#showpw").onchange = function () { $("#pw").type = this.checked ? "text" : "password"; };
+$("#out").onclick = function () { api("/logout", {}).then(showLogin); };
+$("#tabs").onclick = function (e) { var t = e.target.dataset && e.target.dataset.t; if (t) go(t); };
+$("#fstat").onchange = drawAll; $("#fq").oninput = drawAll;
+$("#cstart").value = today();
+$("#cstart").onchange = drawRoomGrid;
+$("#cprev").onclick = function () { $("#cstart").value = addDays($("#cstart").value, -30); drawRoomGrid(); };
+$("#cnext").onclick = function () { $("#cstart").value = addDays($("#cstart").value, 30); drawRoomGrid(); };
+$("#mprev").onclick = function () { moveMonth(-1); };
+$("#mnext").onclick = function () { moveMonth(1); };
+$("#mtoday").onclick = function () { calMonth = today().slice(0, 7) + "-01"; selDay = null; $("#mday").hidden = true; drawMonth(); };
+$("#vmonth").onclick = function () { setView(true); };
+$("#vroom").onclick = function () { setView(false); };
 api("/me").then(showApp).catch(showLogin);
 </script>
 </body>
