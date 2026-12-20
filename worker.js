@@ -18,6 +18,8 @@ export default {
         worker: "nestopia-homestay",
         webhook_route: "/webhook",
         verify_token_configured: Boolean(env.WHATSAPP_VERIFY_TOKEN),
+        verify_token_length: (env.WHATSAPP_VERIFY_TOKEN || "").length,
+        visible_setting_names: Object.keys(env),
         assets_binding_configured: Boolean(env.ASSETS)
       });
     }
